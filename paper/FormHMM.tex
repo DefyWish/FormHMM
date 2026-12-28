@@ -11,17 +11,15 @@
 \newcommand{\hd}[1]{{\sffamily\bfseries\LARGE #1\par}\vspace{3pt}}
 \newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large #1\par}\nopagebreak}
 \newcommand{\panel}[2]{\par\centerline{\includegraphics[width=.95\linewidth]{figures/FormHMM-Fig#1.png}}\par{\small\textbf{Figure #1.} #2\par}\vspace{3pt}}
-\newcommand{\paperurl}{https://github.com/DefyWish/FormHMM}
 \newcommand{\itemref}[2]{\par\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{[#1]}#2\par}
 \begin{document}
-{\sffamily\color{accent}\bfseries FormHMM\quad / \quad Research preprint\quad / \quad v0.1.0\hfill 29 December 2026\par}
-\vspace{10pt}
 {\sffamily\bfseries\fontsize{25}{28}\selectfont How much of the opening is enough?\par}
 {\sffamily\fontsize{18}{22}\selectfont Anchored alignment for sonata-form boundary detection\par}
-\vspace{6pt}
-{\large Xiuyuan Wang}\hfill\href{\paperurl}{github.com/DefyWish/FormHMM}
-
-{\small This version has not undergone peer review.}\par
+\vspace{8pt}
+{\large Xiuyuan Wang}\\[3pt]
+{\small College of Biomedicine and Health, Huazhong Agricultural University, Wuhan 430070, China\\[2pt]
+\href{mailto:xiuyuanwang@link.cuhk.edu.hk}{xiuyuanwang@link.cuhk.edu.hk}\par}
+\vspace{5pt}
 \sub{Abstract}
 The return of opening material is an intuitive cue to the start of a recapitulation. How much of that material is useful, and can it also locate the start of the development? FormHMM scores pairs of boundaries in symbolic piano movements using relative section lengths, local bar descriptors and an alignment whose first pair is fixed and whose endpoint is free. In leave-one-movement-out tests on 16 Mozart first movements, adding a four-bar opening match reduced the mean absolute error of the recapitulation onset from 3.94 to 0.75 bars. Fifteen predictions were exact. A variable-length alignment with gaps gave 0.81 bars. In 13 Beethoven first movements, with parameters fixed from Mozart, the corresponding errors were 13.23, 6.92 and 3.23 bars. Two movements accounted for the aggregate advantage of longer alignment. Removing local descriptors from the long model improved mean recapitulation error on Beethoven to 1.85 bars but worsened development onset estimates. Jointly scoring the two boundaries helped most at the development onset. These contrasts distinguish the information supplied by thematic recurrence from that supplied by local observations.
 
