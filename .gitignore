@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+recomputed/
+beethoven.npz
+*.krn
+*.mid
+*.midi
+*.wav
+*.mp3
+
+paper/*.aux
+paper/*.log
+paper/*.out

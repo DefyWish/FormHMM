@@ -1,0 +1,9 @@
+corpus,base,method,D_err,R_err
+Beethoven,HSMM,joint,7.923076923076923,3.230769230769231
+Beethoven,HSMM,precomputed,8.923076923076923,3.3076923076923075
+Beethoven,duration,joint,9.0,1.8461538461538463
+Beethoven,duration,precomputed,10.384615384615385,1.8461538461538463
+Mozart,HSMM,joint,1.5625,0.8125
+Mozart,HSMM,precomputed,1.9375,0.8125
+Mozart,duration,joint,1.9375,0.8125
+Mozart,duration,precomputed,2.625,0.8125

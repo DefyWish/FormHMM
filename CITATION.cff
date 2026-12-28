@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying research preprint and specify the software version."
+type: software
+title: "FormHMM"
+authors:
+  - family-names: Wang
+    given-names: Xiuyuan
+version: "0.1.0"
+date-released: 2026-12-29
+repository-code: "https://github.com/DefyWish/FormHMM"
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Wang
+      given-names: Xiuyuan
+  title: "How much of the opening is enough? Anchored alignment for sonata-form boundary detection"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/DefyWish/FormHMM/releases/tag/v0.1.0"

@@ -1,0 +1,10 @@
+model,baseline,target,MAE_reduction,p025,p975,better,tie,worse
+cv_long,M3,D,0.5,0.1875,0.875,6,10,0
+cv_long,M3,R,3.125,1.625,4.75,12,3,1
+cv_long,M3,both,1.8125,1.03125,2.65625,12,3,1
+cv_head4,M3,D,0.125,0.0,0.3125,2,14,0
+cv_head4,M3,R,3.1875,1.75,4.8125,12,4,0
+cv_head4,M3,both,1.65625,0.90625,2.53125,12,4,0
+cv_long,cv_head4,D,0.375,0.0,0.75,5,10,1
+cv_long,cv_head4,R,-0.0625,-0.1875,0.0,0,15,1
+cv_long,cv_head4,both,0.15625,-0.03125,0.375,5,9,2

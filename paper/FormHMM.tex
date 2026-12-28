@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=21mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,amsmath,booktabs,xcolor}
+\definecolor{accent}{HTML}{176747}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,pdfauthor={Xiuyuan Wang},pdftitle={How much of the opening is enough? Anchored alignment for sonata-form boundary detection}]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.06}
+\raggedbottom
+\newcommand{\hd}[1]{{\sffamily\bfseries\LARGE #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\panel}[2]{\par\centerline{\includegraphics[width=.95\linewidth]{figures/FormHMM-Fig#1.png}}\par{\small\textbf{Figure #1.} #2\par}\vspace{3pt}}
+\newcommand{\paperurl}{https://github.com/DefyWish/FormHMM}
+\newcommand{\itemref}[2]{\par\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{[#1]}#2\par}
+\begin{document}
+{\sffamily\color{accent}\bfseries FormHMM\quad / \quad Research preprint\quad / \quad v0.1.0\hfill 29 December 2026\par}
+\vspace{10pt}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont How much of the opening is enough?\par}
+{\sffamily\fontsize{18}{22}\selectfont Anchored alignment for sonata-form boundary detection\par}
+\vspace{6pt}
+{\large Xiuyuan Wang}\hfill\href{\paperurl}{github.com/DefyWish/FormHMM}
+
+{\small This version has not undergone peer review.}\par
+\sub{Abstract}
+The return of opening material is an intuitive cue to the start of a recapitulation. How much of that material is useful, and can it also locate the start of the development? FormHMM scores pairs of boundaries in symbolic piano movements using relative section lengths, local bar descriptors and an alignment whose first pair is fixed and whose endpoint is free. In leave-one-movement-out tests on 16 Mozart first movements, adding a four-bar opening match reduced the mean absolute error of the recapitulation onset from 3.94 to 0.75 bars. Fifteen predictions were exact. A variable-length alignment with gaps gave 0.81 bars. In 13 Beethoven first movements, with parameters fixed from Mozart, the corresponding errors were 13.23, 6.92 and 3.23 bars. Two movements accounted for the aggregate advantage of longer alignment. Removing local descriptors from the long model improved mean recapitulation error on Beethoven to 1.85 bars but worsened development onset estimates. Jointly scoring the two boundaries helped most at the development onset. These contrasts distinguish the information supplied by thematic recurrence from that supplied by local observations.
+
+\sub{1\quad The cost of missing a boundary}
+A listener can recognise a familiar theme without knowing how long the piece will last. A segmentation algorithm has the opposite advantage. It knows the score length and can place the boundaries at typical fractions of the movement before reading a single note. On our Mozart set that rule labels 94.58\% of bars correctly, averaged over movements. It locates just one of the 16 recapitulations within one bar. We therefore measure the distance from each predicted onset to its annotation.
+
+Earlier studies identified exposition--recapitulation correspondences in audio [1] and used dynamically matched themes as observations in sonata-form hidden Markov models [2, 3]. Hierarchical semi-Markov models have represented section lengths and repeated chord order [4]. Local self-alignment has also recovered musical repetitions [5]. Recent work addresses Mozart at several structural levels from recordings [6].
+
+Here the end of the proposed exposition controls how much material is available to match against the return. Varying that endpoint can change the evidence for the recapitulation, and the resulting match can change the estimated endpoint in turn. This gives a specific comparison between precomputing a return cue and scoring each pair of boundaries jointly.
+\newpage
+\hd{2\quad From a score to two boundaries}
+\sub{Movements and reference positions}
+We used the first movements of 16 Mozart piano sonatas (2,207 numbered bars), excluding the variation movement K.331. For Beethoven, 13 of 32 first movements (2,516 bars) had explicit top-level development and recapitulation onsets with unlettered bar numbers and matching final bar numbers across sources. Five lacked an explicit pair, three had lettered boundaries and eleven failed the numbering check. Matching final numbers is a screen for compatibility and cannot establish agreement at every interior bar.
+
+The labels come from Taking Form [7]. The scores are Craig Stuart Sapp's Humdrum encodings [8, 9]. We keep written order, omit unnumbered pickups, leave repeats unexpanded and assign any numbered introduction to the exposition and the coda to the recapitulation. The input is a movement already selected for this three-section task. All scoring is offline.
+
+\sub{Section evidence}
+For a movement of \(T\) bars, let \(d\) and \(r\) count the bars before the development and the recapitulation. The reported onsets are \(d+1\) and \(r+1\). We enumerate \(1\le d<r<T\), with section lengths \(\ell=(d,r-d,T-r)\). The objective is
+\[
+ S(d,r)=-\tfrac12\sum_{j=1}^{3}
+ \left(\frac{\ell_j/T-\mu_j}{\sigma_j}\right)^2
+ + L(d,r)+\lambda A(d,r).
+\]
+The means and standard deviations are estimated from section fractions in the training movements. This explicit-duration score is conditioned on total length. The alignment depends on two nonadjacent sections. The sum is a ranking objective without a posterior probability interpretation.
+
+For each bar, an edge-truncated window from one bar before to two bars after supplies five features. These are the fractions of onsets on tonic-triad pitches, on dominant-triad pitches (relative-major triad in minor), and in the diatonic scale, plus pitch-class entropy and cosine distance from the preceding window. Log counts of note attacks and distinct attack times, and pitch range, complete the eight descriptors. We ignore grace notes and tie continuations.
+
+The local score \(L\) sums negative half squared Mahalanobis distances to each assigned section mean. Its shared covariance is shrunk 20\% toward its diagonal. We multiply the sum by 0.25 to reduce the influence of overlapping windows. We also score \(L=0\), absolute rather than relative lengths, and geometric durations with exit probabilities equal to inverse mean section lengths.
+
+\sub{Matching two bars}
+The raw similarity combines highest-attack contour (0.5), pitch-class cosine similarity maximised over twelve transpositions (0.3) and attack density (0.2). Contours sample twelve attack quantiles. After removing the median pitch offset, we average exponentials of negative absolute residuals divided by 1.5 semitones. Density similarity is the exponential of the negative summed absolute log-count differences. For each movement, subtract the off-diagonal 90th percentile \(q\), divide by \(1-q\) and clip to \([-1,1]\). Bars without attacks receive a pair score of \(-1\).
+\newpage
+\hd{3\quad Following a theme through an insertion}
+\panel{1}{Mozart K.545, first movement. \textbf{A} Individual bar similarities between the estimated exposition and recapitulation. \textbf{B} Optimal remaining score and a recovered path in red. \textbf{C} The path skips bars 50--53 before pairing bar 9 with bar 54. \textbf{D} Cumulative score along the path (green) and along the uninterrupted diagonal (orange). The orange point marks the best gap-free stopping position. The best scores are 19.017 and 8.091, respectively.}
+
+\sub{A fixed first pair and a free endpoint}
+Write \(s_{ij}\) for the score of bar \(i\) in the proposed exposition and bar \(j\) in the proposed recapitulation, with both indices starting at one within their sections. A suffix version of local alignment [10] fills a table from bottom right to top left. Values just outside the table are zero. With gap cost \(g=0.5\),
+\[
+ F_{ij}=\max\{0,\ s_{ij}+F_{i+1,j+1},\ F_{i+1,j}-g,\ F_{i,j+1}-g\}.
+\]
+A nonempty path must begin with the opening pair. Its score is
+\[
+ A(d,r)=\frac{\max\{0,\ s_{11}+F_{22}\}}{(d+T-r)/2}.
+\]
+A horizontal or vertical step skips one bar. Zero allows the match to stop. In K.545, paying two points for four gaps restores the later correspondence. Dividing 19.017 by the mean section length of 30 gives 0.634. Reusing suffix scores for all candidate returns at each \(d\) gives cubic time and quadratic memory in movement length.
+
+The short comparison uses the mean of the first four diagonal scores instead. It contributes zero if either candidate section is too short. Its weight is fitted separately.
+\newpage
+\hd{4\quad Short openings identify most Mozart returns}
+\panel{2}{Mozart, 16 movements. \textbf{A} Mean absolute errors for development (blue) and recapitulation (red). The first four models use median positions, geometric durations, absolute lengths and relative lengths. The final two add alignment to the relative-length model. \textbf{B} Cumulative hits for median positions (blue), relative lengths with local features (orange), four bars (dashed green) and long alignment (red). \textbf{C} Fixed-window sweep. \textbf{D} Original order and two block perturbations. Each pale dot is a 16-movement mean, each diamond a condition mean.}
+
+Each outer fold held out one movement. Within the other 15 we selected \(\lambda\) by leave-one-out mean absolute error (MAE) over both boundaries. The grid was \(0,2.5,5,10,20,40\), with ties going to the smaller weight. All long-model folds selected the upper limit. We added nested selection after initial fixed-weight trials, so these are exploratory estimates.
+
+The relative-duration model with local observations missed the recapitulation by 3.94 bars on average. A four-bar match reduced this to 0.75, with 15 exact hits. Long alignment achieved 0.81, with 14 exact hits and one off by a bar. A later scan of windows from one to twelve bars found the same 15 exact hits at lengths 3, 4, 5 and 8. We selected weights separately for each length.
+
+Across the two boundaries the long model saved 0.156 bars per boundary relative to four bars. Resampling the 16 paired errors 20,000 times gave a central 95\% range of \(-0.031\) to \(0.375\) bars. This describes variation in the observed movements without refitting.
+
+Shuffling four-bar blocks only in the alignment input raised mean recapitulation error from 0.81 to 1.44 bars when the first block was preserved, and to 4.03 when all blocks moved. Each condition used 99 permutations restricted to each candidate exposition, with the fitted weights held fixed.
+\newpage
+\hd{5\quad What transfers to Beethoven?}
+\panel{3}{\textbf{A} Beethoven development (blue) and recapitulation (red) errors. The HSMM uses relative duration and local observations. \textbf{B} Fixed-window lengths with weights from Mozart. \textbf{C, D} Two changes to long alignment at a common weight of 40. Orange squares permit a free start, green circles require the first pair. Only the right point of each line permits gaps. Every variant permits early stopping. Vertical scales differ between panels.}
+
+We refit on all Mozart movements, selecting weights by leave-one-out evaluation on Mozart alone. The frozen short and long weights were 2.5 and 40. The 13 Beethoven movements then gave recapitulation MAEs of 13.23 bars without matching, 6.92 with four bars and 3.23 with long alignment. The last two models found 9 and 10 returns within one bar, respectively. Median-position prediction alone scored 8.77 bars. Even the best observed fixed window in the subsequent sweep, twelve bars, gave 6.08 bars.
+
+Of the 48 bars saved by the long alignment over the short match, Sonata No. 5 contributed 36, No. 18 contributed 13 and No. 23 contributed one. No. 14 lost two bars. Nine movements tied. Removing Nos. 5 and 18 from this arithmetic leaves the short match ahead by one bar in total. This concentration matters more for interpretation than the difference in means alone.
+
+For the later two-by-two comparison, dropping the first-pair constraint allowed a match anywhere inside the two proposed segments. Removing gaps restricted the path to diagonal steps. With a fixed start, allowing gaps reduced recapitulation MAE from 2.44 to 0.81 bars in Mozart and from 8.38 to 3.23 in Beethoven. With gaps but a free start, the errors were 2.19 and 11.15. All follow-up contrasts reuse the same repertoire.
+\newpage
+\hd{6\quad Two returns that test the opening cue}
+\panel{4}{\textbf{A} Four-bar similarity windows in K.311. Red rings mark the correspondences \(17\to79\) and \(1\to99\). \textbf{B} Single-bar scores and the long-model path for Beethoven No. 5, using estimated onsets 104 and 168. Pale blue to green denotes increasing similarity in both panels, clipped below \(-0.48\). \textbf{C, D} For each candidate return, maximise over development onsets and subtract the global maximum within the model. Orange indicates four bars and green indicates long alignment. Dots mark predictions. A red ring marks the annotated onset on the long curve.}
+
+\sub{Mozart K.311}
+Our reference takes the return of secondary material at bar 79 as the beginning of the inverted recapitulation. The opening returns at 99. Both alignments chose 67, and the model without alignment already preferred 66. The first-pair constraint therefore encounters a problem that is also present in the other terms of the objective. This movement contributes 12 of the long model's 13 bars of total return error on Mozart.
+
+Refitting with bar 99 as the reference gave short and long MAEs of 2.06 and 2.38 bars. Omitting K.311 and retraining gave both methods a two-boundary MAE of 0.93. A diagnostic rule written after seeing this case recovered bar 79 but moved Beethoven No. 18 from 151 to 176 against a reference of 137. We excluded that rule from the primary comparisons.
+
+\sub{Beethoven No. 5}
+The four-bar model chose 204. The long alignment selected the annotated return at 168, pairing 95 bars and skipping 18 on the recapitulation side and eight on the exposition side. With the same weight and local features, prohibiting gaps moved the prediction to 212. The constrained path makes it possible to inspect which intervening bars were skipped.
+\newpage
+\hd{7\quad Which boundary benefits from joint scoring?}
+We removed the local observations, preserving the relative-duration score and the same long alignment with weight 40. We then asked whether the end of the exposition needs to vary inside the alignment calculation.
+
+For the two-stage control, we first estimated an exposition length \(d_0\) without matching. We supplied a single value \(A(d_0,r)\) for each return, assigning zero when \(r\leq d_0\). The final pass allowed both boundaries to move. Joint scoring instead used \(A(d,r)\) for every candidate pair. This changes both the available prefix and the length used to normalise its score. The experiment tests this implementation choice within FormHMM. Earlier thematic-feature systems [2, 3] used different representations.
+
+\begin{center}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Mozart} & \multicolumn{2}{c}{Beethoven}\\
+Section evidence & Return score & D & R & D & R\\
+\midrule
+Lengths and local features & None & 2.06 & 3.94 & 8.08 & 13.23\\
+Lengths and local features & Four bars & 1.94 & 0.75 & 8.85 & 6.92\\
+Lengths and local features & Two-stage long & 1.94 & 0.81 & 8.92 & 3.31\\
+Lengths and local features & Joint long & 1.56 & 0.81 & 7.92 & 3.23\\
+Lengths only & Two-stage long & 2.63 & 0.81 & 10.38 & 1.85\\
+Lengths only & Joint long & 1.94 & 0.81 & 9.00 & 1.85\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 1.} Mean absolute errors in bars for the development (D) and recapitulation (R). All rows use relative section lengths. The final two omit local state observations but still use bar content in the alignment. Each movement receives equal weight.\par}
+
+With local observations, joint scoring improved D in five Mozart movements, tied in ten and worsened in one. The corresponding counts in Beethoven were four, eight and one. The R means changed by zero and 0.08 bars, respectively. The larger shift at D is consistent with the role of the exposition endpoint in defining what can be aligned.
+
+Removing local observations left all 16 Mozart R estimates unchanged. In Beethoven it improved four R estimates and left nine unchanged. No. 23 alone contributed 14 of the 18 bars saved. In contrast, the development MAE increased in both sets. Even the apparent gain from gaps depended on the observations. Without them, permitting gaps reduced Beethoven R error from 3.08 to 1.85 bars at a fixed start.
+
+\sub{Interpretation}
+A few opening bars often locate a return in this sample. Longer paths help when a short cue competes with a plausible later location. The benefit depends on the relative weight of local and recurring material. Selection for clean boundary labels, the small number of works, and the weight grid limit extrapolation. A useful further test would freeze this specification on a new corpus with independent annotations of which theme returns first.
+\newpage
+\hd{Reproducibility and sources}
+The code, fitted parameters, test commands and movement-level estimates accompany the \href{https://github.com/DefyWish/FormHMM/releases/tag/v0.1.0}{FormHMM v0.1.0 release}. Run \texttt{python3 formhmm.py --demo 545} for the held-out example. The distribution includes Mozart descriptors. Beethoven evaluation requires local files from [9]. Source revisions, attribution, exclusions and the treatment of the K.570 catalogue discrepancy are documented in \texttt{DATA.md} and \texttt{beethoven.csv}.
+
+The scripts \texttt{run.py} and \texttt{compare.py} reproduce the Mozart comparisons and paired resampling. \texttt{transfer.py} applies the frozen fit. \texttt{audit.py} and \texttt{sweep.py} generate the later ablations. The columns \texttt{D\_hat} and \texttt{R\_hat} in the results give one-based estimates. The optional song analysis appears in a separate supplementary note and contributes no observations to the sonata experiments.
+
+\textbf{AI assistance.} The research question and direction were supplied by Xiuyuan Wang. OpenAI ChatGPT and Codex assisted with literature search, design of comparisons, implementation, computation, figures and manuscript drafting. The numerical checks in the repository compare outputs against the reported runs.
+
+\textbf{Figure sources.} The Mozart panels adapt numerical descriptors from Craig Stuart Sapp's digital edition [8], copyright 2004--2018 Craig Stuart Sapp. These adaptations retain \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}. Beethoven panels report analyses of [9]. Section onsets are derived from [7]. No original score files are reproduced.
+
+\sub{References}
+{\small
+\itemref{1}{Jiang, N. and M\"uller, M. (2013). \href{https://www.audiolabs-erlangen.de/content/05_fau/professor/00_mueller/03_publications/2013_JiangMueller_StructureSonataBeethoven_ISMIR.pdf}{Automated methods for analyzing music recordings in sonata form.} \emph{ISMIR}.}
+\itemref{2}{Bigo, L., Giraud, M., Groult, R., Guiomard-Kagan, N. and Lev\'e, F. (2017). \href{https://archives.ismir.net/ismir2017/paper/000228.pdf}{Sketching sonata form structure in selected classical string quartets.} \emph{ISMIR}.}
+\itemref{3}{Allegraud, P. et al. (2019). \href{https://doi.org/10.5334/tismir.27}{Learning sonata form structure on Mozart's string quartets.} \emph{Transactions of the International Society for Music Information Retrieval} 2, 82--96.}
+\itemref{4}{Shibata, G., Nishikimi, R., Nakamura, E. and Yoshii, K. (2019). \href{https://archives.ismir.net/ismir2019/paper/000031.pdf}{Statistical music structure analysis based on a homogeneity-, repetitiveness-, and regularity-aware hierarchical hidden semi-Markov model.} \emph{ISMIR}.}
+\itemref{5}{Bodily, P. M. and Ventura, D. (2021). \href{https://escholarship.org/uc/item/1651j63b}{Inferring structural constraints in musical sequences via multiple self-alignment.} \emph{Proceedings of the Cognitive Science Society}.}
+\itemref{6}{Zhao, J. et al. (2026). \href{https://arxiv.org/abs/2605.18175}{Sonalyzer-Moz: A framework for analyzing the structure of Mozart's sonata form.} arXiv:2605.18175.}
+\itemref{7}{Gotham, M. and Ireland, M. T. (2019). \href{https://archives.ismir.net/ismir2019/paper/000084.pdf}{Taking Form: A representation standard, conversion code, and example corpus for recording, visualizing, and studying analyses of musical form.} \emph{ISMIR}.}
+\itemref{8}{Sapp, C. S. \href{https://github.com/craigsapp/mozart-piano-sonatas}{Mozart piano sonatas}. Humdrum digital edition after the 1878 Alte Mozart-Ausgabe, vol.~20.}
+\itemref{9}{Sapp, C. S. \href{https://github.com/craigsapp/beethoven-piano-sonatas}{Beethoven piano sonatas}. Humdrum digital edition after the 1915 Durand edition, edited by Paul Dukas.}
+\itemref{10}{Smith, T. F. and Waterman, M. S. (1981). \href{https://doi.org/10.1016/0022-2836(81)90087-5}{Identification of common molecular subsequences.} \emph{Journal of Molecular Biology} 147, 195--197.}
+}
+\end{document}

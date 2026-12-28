@@ -1,0 +1,17 @@
+corpus,base,model,D_err,R_err
+Beethoven,HSMM,Free,7.923076923076923,11.153846153846153
+Beethoven,HSMM,FreeNoGap,7.769230769230769,14.0
+Beethoven,HSMM,Long,7.923076923076923,3.230769230769231
+Beethoven,HSMM,NoGap,7.846153846153846,8.384615384615385
+Beethoven,duration,Free,8.692307692307692,6.846153846153846
+Beethoven,duration,FreeNoGap,9.23076923076923,8.0
+Beethoven,duration,Long,9.0,1.8461538461538463
+Beethoven,duration,NoGap,9.384615384615385,3.076923076923077
+Mozart,HSMM,Free,1.4375,2.1875
+Mozart,HSMM,FreeNoGap,1.4375,3.0625
+Mozart,HSMM,Long,1.5625,0.8125
+Mozart,HSMM,NoGap,1.5625,2.4375
+Mozart,duration,Free,1.875,1.25
+Mozart,duration,FreeNoGap,1.9375,3.375
+Mozart,duration,Long,1.9375,0.8125
+Mozart,duration,NoGap,2.125,2.4375
