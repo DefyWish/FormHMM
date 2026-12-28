@@ -53,20 +53,19 @@ The local score \(L\) sums negative half squared Mahalanobis distances to each a
 The raw similarity combines highest-attack contour (0.5), pitch-class cosine similarity maximised over twelve transpositions (0.3) and attack density (0.2). Contours sample twelve attack quantiles. After removing the median pitch offset, we average exponentials of negative absolute residuals divided by 1.5 semitones. Density similarity is the exponential of the negative summed absolute log-count differences. For each movement, subtract the off-diagonal 90th percentile \(q\), divide by \(1-q\) and clip to \([-1,1]\). Bars without attacks receive a pair score of \(-1\).
 \newpage
 \hd{3\quad Following a theme through an insertion}
-\panel{1}{Mozart K.545, first movement. \textbf{A} Individual bar similarities between the estimated exposition and recapitulation. \textbf{B} Optimal remaining score and a recovered path in red. \textbf{C} The path skips bars 50--53 before pairing bar 9 with bar 54. \textbf{D} Cumulative score along the path (green) and along the uninterrupted diagonal (orange). The orange point marks the best gap-free stopping position. The best scores are 19.017 and 8.091, respectively.}
-
-\sub{A fixed first pair and a free endpoint}
-Write \(s_{ij}\) for the score of bar \(i\) in the proposed exposition and bar \(j\) in the proposed recapitulation, with both indices starting at one within their sections. A suffix version of local alignment [10] fills a table from bottom right to top left. Values just outside the table are zero. With gap cost \(g=0.5\),
+\noindent\centerline{\includegraphics[width=.95\linewidth]{figures/FormHMM-Fig1.pdf}}\par
+{\small\textbf{Figure 1.} Mozart K.545, first movement. \textbf{A} Each candidate division into exposition (E), development (D) and recapitulation (R) receives three scores. Curves show the relative-duration model, the heatmap shows eight features across 73 bars (standardised by row for display), and lines link aligned bars. Red bars denote gaps. D and R start at bars 29 and 42 in the best split. \textbf{B} Pairwise bar similarities. \textbf{C} Optimal remaining scores and the selected path (red). \textbf{D} Skipping bars 50--53 pairs bar 9 with bar 54. \textbf{E} Cumulative scores with gaps (green) and without (orange). The orange dot marks the best gap-free endpoint.\par}
+For exposition bar \(i\) and recapitulation bar \(j\), indexed from one within each section, let \(s_{ij}\) be their similarity. Our variant of local alignment [10] fills a suffix table from bottom right to top left with gap cost \(g=0.5\) and zero outside the table.
 \[
  F_{ij}=\max\{0,\ s_{ij}+F_{i+1,j+1},\ F_{i+1,j}-g,\ F_{i,j+1}-g\}.
 \]
-A nonempty path must begin with the opening pair. Its score is
+A nonempty match must begin with the opening pair. Its normalised score is
 \[
  A(d,r)=\frac{\max\{0,\ s_{11}+F_{22}\}}{(d+T-r)/2}.
 \]
-A horizontal or vertical step skips one bar. Zero allows the match to stop. In K.545, paying two points for four gaps restores the later correspondence. Dividing 19.017 by the mean section length of 30 gives 0.634. Reusing suffix scores for all candidate returns at each \(d\) gives cubic time and quadratic memory in movement length.
+Horizontal and vertical steps skip bars. Zero allows early stopping. In K.545, four gaps cost two points but restore the later match, raising the best score from 8.091 to 19.017. Dividing by the mean section length of 30 gives 0.634. Reusing suffix scores across candidate returns for each \(d\) takes cubic time and quadratic memory.
 
-The short comparison uses the mean of the first four diagonal scores instead. It contributes zero if either candidate section is too short. Its weight is fitted separately.
+The short model uses a separately weighted mean of the first four diagonal scores, set to zero if either section has fewer than four bars.
 \newpage
 \hd{4\quad Short openings identify most Mozart returns}
 \panel{2}{Mozart, 16 movements. \textbf{A} Mean absolute errors for development (blue) and recapitulation (red). The first four models use median positions, geometric durations, absolute lengths and relative lengths. The final two add alignment to the relative-length model. \textbf{B} Cumulative hits for median positions (blue), relative lengths with local features (orange), four bars (dashed green) and long alignment (red). \textbf{C} Fixed-window sweep. \textbf{D} Original order and two block perturbations. Each pale dot is a 16-movement mean, each diamond a condition mean.}

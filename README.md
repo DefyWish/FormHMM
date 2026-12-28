@@ -8,7 +8,7 @@ FormHMM estimates the starts of the development (D) and recapitulation (R) in sy
 
 ![Alignment of Mozart K.545, first movement](examples/K545.png)
 
-*A* gives bar similarity in Mozart K.545. *B* shows optimal remaining scores. *C* enlarges the four gaps at bars 50–53. *D* compares running scores with gaps (sea green) and straight along the diagonal (orange). Red marks the gap region. The path pairs exposition bar 9 with recapitulation bar 54.
+*A* shows how section durations, local features and alignment jointly locate the development at bar 29 and the recapitulation at bar 42 in Mozart K.545. *B* shows individual bar similarities. *C* traces the optimal path through the remaining scores. *D* enlarges the four gaps at bars 50–53. The path pairs exposition bar 9 with recapitulation bar 54. *E* compares cumulative scores with gaps (sea green) and without them (orange).
 
 ## Run the held-out demo
 
